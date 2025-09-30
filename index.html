@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Appointment Form</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+    }
+    .form-container {
+      width: 100%;
+      max-width: 900px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      color: white;
+      font-size: 1.8rem;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+    }
+    .card-body {
+      padding: 30px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      margin: -10px;
+    }
+    .col {
+      flex: 1;
+      min-width: 250px;
+      padding: 10px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    .required::after {
+      content: " *";
+      color: #dc3545;
+    }
+    .form-control,
+    .form-select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+    .form-control:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: #6a11cb;
+      box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+    }
+    .form-control::placeholder {
+      color: #999;
+    }
+    .btn-container {
+      text-align: center;
+      margin-top: 30px;
+    }
+    .btn-submit {
+      background: linear-gradient(90deg, #2575fc, #6a11cb);
+      color: white;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 14px 40px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(106, 17, 203, 0.3);
+    }
+    .btn-submit:hover {
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(106, 17, 203, 0.4);
+    }
+    .btn-submit:active {
+      transform: translateY(0);
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal.show {
+      display: flex;
+    }
+    .modal-dialog {
+      width: 90%;
+      max-width: 700px;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.3s ease;
+    }
+    @keyframes modalSlideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .modal-header {
+      background: linear-gradient(90deg, #2575fc, #6a11cb);
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+    }
+    .btn-close:hover {
+      opacity: 0.8;
+    }
+    .modal-body {
+      padding: 25px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .data-list {
+      list-style: none;
+    }
+    .data-item {
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      border-left: 4px solid #2575fc;
+    }
+    .data-item strong {
+      color: #333;
+      display: inline-block;
+      min-width: 180px;
+    }
+    @media (max-width: 768px) {
+      .col {
+        min-width: 100%;
+      }
+      .card-header {
+        font-size: 1.4rem;
+        padding: 15px;
+      }
+      .card-body {
+        padding: 20px;
+      }
+      .modal-dialog {
+        width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <div class="card-header">
+      Patient Appointment Form
+    </div>
+    <div class="card-body">
+      <form id="appointmentForm">
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Date</label>
+              <input type="date" class="form-control" name="Date" required>
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Time Range</label>
+              <input type="text" class="form-control" name="Time Range" placeholder="e.g., 09:00 AM - 10:00 AM" required>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Patient Name</label>
+              <input type="text" class="form-control" name="Patient Name" placeholder="Enter patient name" required>
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Gender</label>
+              <select class="form-select" name="Gender" required>
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" name="Email" placeholder="Enter email">
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Phone</label>
+              <input type="tel" class="form-control" name="Phone" placeholder="Enter phone number" required>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Doctor</label>
+              <select class="form-select" name="Doctor" required>
+                <option value="">Select Doctor</option>
+                <option>Dr. George William</option>
+                <option>Dr. Helen Jones</option>
+                <option>Dr. Kofi Owusu Boahene</option>
+                <option>Dr. Akwasi Owusu</option>
+                <option>Dr. Samuel Mensah</option>
+              </select>
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Appointment Priority</label>
+              <select class="form-select" name="Appointment Priority" required>
+                <option value="">Select Priority</option>
+                <option>Normal</option>
+                <option>High</option>
+                <option>Urgent</option>
+                <option>Emergency</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Live Consultant (Video)</label>
+              <select class="form-select" name="Live Consultant" required>
+                <option value="">Select Option</option>
+                <option>Yes</option>
+                <option>No</option>
+              </select>
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Status</label>
+              <select class="form-select" name="Status" required>
+                <option value="">Select Status</option>
+                <option>Scheduled</option>
+                <option>Confirmed</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label">Nurse</label>
+              <input type="text" class="form-control" name="Nurse" placeholder="Enter nurse name">
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Case ID</label>
+              <input type="text" class="form-control" name="Case ID" placeholder="e.g., CAS1234" required>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Encounter ID</label>
+              <input type="text" class="form-control" name="Encounter ID" placeholder="e.g., ENC1234" required>
+            </div>
+          </div>
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Payment Mode</label>
+              <select class="form-select" name="Payment Mode" required>
+                <option value="">Select Payment Mode</option>
+                <option>Cash</option>
+                <option>Card</option>
+                <option>Online</option>
+                <option>Insurance</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="form-group">
+              <label class="form-label required">Payment Status</label>
+              <select class="form-select" name="Payment Status" required>
+                <option value="">Select Status</option>
+                <option>Paid</option>
+                <option>Pending</option>
+                <option>Partial</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="btn-container">
+          <button type="submit" class="btn-submit">Save Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="modal" id="dataModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h5 class="modal-title">Appointment Details Saved</h5>
+        <button type="button" class="btn-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body" id="modalContent"></div>
+    </div>
+  </div>
+  <script>
+    const form = document.getElementById('appointmentForm');
+    const modal = document.getElementById('dataModal');
+    form.addEventListener('submit', function(e) {
+      e.preventDefault(); 
+      const formData = new FormData(this);
+      let html = '<ul class="data-list">';
+      for (let [key, value] of formData.entries()) {
+        if (value.trim() !== "") {
+          html += `<li class="data-item"><strong>${key}:</strong> ${value}</li>`;
+        }
+      }
+      html += '</ul>';
+      document.getElementById('modalContent').innerHTML = html;
+      modal.classList.add('show');
+    });
+    function closeModal() {
+      modal.classList.remove('show');
+    }
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>
